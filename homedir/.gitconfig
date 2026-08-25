@@ -1,0 +1,91 @@
+# Your personal identity (name, email, github user) is NOT stored in this
+# tracked file. install.sh writes it to ~/.gitconfig.local, which is pulled in
+# via the [include] at the bottom of this file. This keeps your identity out of
+# version control and lets `git pull` on the dotfiles repo stay clean.
+# See `git help config` (the "Includes" section). A missing include file is
+# silently ignored, so this is safe even before you set your identity.
+[color]
+	# ui = true is a superset of all the more specific color options
+	# as documented at http://book.git-scm.com/5_customizing_git.html
+	ui = auto
+[color "branch"]
+	current = yellow reverse
+	local = yellow
+	remote = green
+[color "diff"]
+	meta = yellow bold
+	frag = magenta bold
+	old = red bold
+	new = green bold
+[color "status"]
+	added = yellow
+	changed = green
+	untracked = cyan
+[core]
+	excludesfile = ~/.gitignore
+	# editor = vim
+	editor = code --wait
+	quotepath = false
+	autocrlf = input
+	safecrlf = warn
+[init]
+	defaultBranch = main
+[advice]
+	statusHints = false
+[gui]
+	fontdiff = -family Monaco -size 10 -weight normal -slant roman -underline 0 -overstrike 0
+[apply]
+	whitespace = nowarn
+[rerere]
+	#Enable the recording of resolved conflicts, so that identical hunks can be resolved automatically later on
+	enabled = 1
+[difftool]
+	prompt = false
+[diff]
+	tool = vimdiff
+[init]
+	templatedir = ~/.dotfiles/.git_template
+[merge]
+	tool = vscode
+[mergetool "vscode"]
+	cmd = code --wait $MERGED
+[diff]
+    tool = vscode
+[difftool "vscode"]
+    cmd = code --wait --diff $LOCAL $REMOTE
+[branch]
+    # Automatically set up pull to be --rebase
+    # autosetuprebase = always
+[credential]
+# use macOS Keychain instead of plaintext (store) or in-memory (cache)
+	helper = osxkeychain
+[filter "tabspace"]
+	clean = expand -t 4
+[push]
+	default = matching
+	followTags = true
+[filter "media"]
+	required = true
+	clean = git media clean %f
+	smudge = git media smudge %f
+[filter "lfs"]
+	clean = git-lfs clean -- %f
+	smudge = git-lfs smudge -- %f
+	required = true
+	process = git-lfs filter-process
+[pull]
+	rebase = true
+[credential "https://github.com"]
+	helper =
+	helper = !/opt/homebrew/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper =
+	helper = !/opt/homebrew/bin/gh auth git-credential
+
+# Local, untracked overrides — your git identity and anything machine-specific.
+# Written by install.sh (see ~/.gitconfig.local). Values here override the
+# settings above. For multiple identities per directory, use includeIf, e.g.:
+#   [includeIf "gitdir:~/work/"]
+#     path = ~/.gitconfig.work
+[include]
+	path = ~/.gitconfig.local

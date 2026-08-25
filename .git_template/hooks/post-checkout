@@ -1,0 +1,58 @@
+#!/bin/bash
+#
+# Post-checkout hook
+# Runs after a checkout, branch switch, or clone
+#
+
+PREV_HEAD=$1
+NEW_HEAD=$2
+BRANCH_CHECKOUT=$3
+
+# Colors
+GREEN='\033[0;32m'
+CYAN='\033[0;36m'
+YELLOW='\033[1;33m'
+NC='\033[0m' # No Color
+
+# Only show in interactive terminals
+if [ -t 1 ]; then
+    BRANCH_NAME=$(git symbolic-ref --short HEAD 2>/dev/null || echo "detached")
+    COMMIT_HASH=$(git rev-parse --short HEAD)
+
+    echo ""
+    echo -e "${GREEN}✓ Switched to ${CYAN}$BRANCH_NAME${GREEN} (${COMMIT_HASH})${NC}"
+
+    # Show branch tracking info
+    UPSTREAM=$(git rev-parse --abbrev-ref @{upstream} 2>/dev/null || echo "")
+    if [ -n "$UPSTREAM" ]; then
+        AHEAD=$(git rev-list --count @{upstream}..HEAD 2>/dev/null || echo "0")
+        BEHIND=$(git rev-list --count HEAD..@{upstream} 2>/dev/null || echo "0")
+
+        if [ "$AHEAD" -gt 0 ] || [ "$BEHIND" -gt 0 ]; then
+            echo -e "  ${YELLOW}↑$AHEAD ↓$BEHIND relative to $UPSTREAM${NC}"
+        fi
+    fi
+
+    # Check for uncommitted changes
+    if ! git diff-index --quiet HEAD -- 2>/dev/null; then
+        echo -e "  ${YELLOW}⚠ You have uncommitted changes${NC}"
+    fi
+
+    # Auto-install dependencies for common project types (optional)
+    if [ "$BRANCH_CHECKOUT" = "1" ]; then
+        : # no-op; uncomment below to enable
+        # Uncomment below to auto-install node_modules on checkout
+        # if [ -f "package.json" ] && [ ! -d "node_modules" ]; then
+        #     echo -e "  ${CYAN}Installing npm dependencies...${NC}"
+        #     npm install --silent 2>/dev/null || true
+        # fi
+
+        # Uncomment below to auto-run bundle install on checkout
+        # if [ -f "Gemfile" ] && [ ! -d "vendor/bundle" ]; then
+        #     echo -e "  ${CYAN}Installing Ruby dependencies...${NC}"
+        #     bundle install --quiet 2>/dev/null || true
+        # fi
+    fi
+
+    echo ""
+fi

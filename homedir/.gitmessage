@@ -1,0 +1,22 @@
+
+# <type>(<scope>): <summary>            (max ~70 chars, imperative mood)
+#
+# Why is this change needed? What does it do? (wrap body at ~72 chars)
+#
+# Anything else worth knowing: alternatives considered, side effects,
+# follow-ups, links to issues/PRs.
+#
+# --- Reference -----------------------------------------------------
+# type:  feat | fix | chore | docs | refactor | test | perf | style
+# scope: optional, e.g. (git), (ghostty), (iterm2)
+#
+# Examples from this repo's history:
+#   feat(ghostty): project launcher + auto-theme-on-cd
+#   fix: correct requireers.sh typo in install_packages source path
+#   chore(git): drop deprecated templatedir, modernize git-lfs filter
+#
+# Rules:
+#   - Subject line: imperative ("add", not "added"/"adds"), no trailing period
+#   - Leave a blank line between subject and body
+#   - Body explains *why*, not what (the diff already shows what)
+# ---------------------------------------------------------------------

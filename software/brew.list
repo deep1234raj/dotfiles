@@ -1,0 +1,95 @@
+# Homebrew utilities
+
+# Install GNU core utilities (PATH updated automatically during install)
+coreutils
+dos2unix
+
+# Install GNU utilities
+findutils
+readline
+gnu-sed
+
+## Cryptography
+gnupg
+
+# Mac App Store CLI: https://github.com/mas-cli/mas
+mas
+
+# cli utilities
+
+## pattern related
+### faster grep
+ripgrep
+grep
+### jq is a sort of JSON grep
+jq
+### a command-line fuzzy finder
+fzf
+
+## Terminal related
+screen
+### terminal image/ansi-art renderer
+chafa
+
+## Network related
+nmap
+wget
+### lsof replacement
+erdemylmaz/ports-cli/ports
+
+# Install some other useful utilities
+moreutils
+
+## File utilities
+tree
+vim
+
+## Process utilities
+watch
+htop
+
+## Multimedia
+ffmpeg
+
+## Build utilities
+cmake
+cmake-docs
+pkgconf
+
+## dotfile manager (candidate replacement for this repo's install.sh flow)
+chezmoi
+
+## Application CLIs
+duckdb
+temporal
+infisical/get-cli/infisical
+
+## Git Related
+gh
+### git TUI
+lazygit
+
+## Languages Related
+### Rust
+rustup
+cargo
+### Go
+go
+### Java
+openjdk@21
+maven
+### Node
+nvm
+### Python
+flake8
+
+### Kubernetes TUI
+k9s
+
+### PDF Related
+ocrmypdf
+pandoc
+
+### LLM Related
+llmfit
+rtk

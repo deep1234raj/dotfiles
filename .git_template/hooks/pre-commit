@@ -1,0 +1,100 @@
+#!/bin/bash
+#
+# Pre-commit hook
+# Runs linting and formatting checks before allowing a commit
+#
+
+set -e
+
+# Store the original working directory
+ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
+cd "$ROOT"
+
+echo "Running pre-commit checks..."
+
+# Check for merge conflict markers
+if git diff --cached --diff-filter=ACM --name-only | xargs grep -l '<<<<<<<\|=======\|>>>>>>>' 2>/dev/null; then
+    echo "ERROR: Merge conflict markers found in staged files!"
+    echo "Please resolve conflicts before committing."
+    exit 1
+fi
+
+# Check for trailing whitespace
+if git diff --cached --diff-filter=ACM --name-only | xargs grep -l '[[:blank:]]$' 2>/dev/null; then
+    echo "WARNING: Trailing whitespace found in staged files."
+    echo "Consider running: sed -i '' 's/[[:blank:]]*$//' <file>"
+    # Uncomment below to make this a hard failure:
+    # exit 1
+fi
+
+# Check for debug statements
+if git diff --cached --diff-filter=ACM -U0 | grep '^+.*\(console\.log\|debugger\|binding\.pry\|byebug\|binding\.irb\)'; then
+    echo "WARNING: Debug statement found in staged files!"
+    echo "Consider removing debug statements before committing."
+    # Uncomment below to make this a hard failure:
+    # exit 1
+fi
+
+# Check for TODO/FIXME/HACK comments
+if git diff --cached --diff-filter=ACM --name-only | xargs grep -l 'TODO\|FIXME\|HACK\|XXX' 2>/dev/null; then
+    echo "INFO: TODO/FIXME/HACK comments found in staged files."
+fi
+
+# Detect project type and run appropriate linters
+if [ -f "package.json" ]; then
+    echo "Detected Node.js project"
+
+    # Run ESLint if available
+    if command -v npx &> /dev/null && [ -f ".eslintrc" ] || [ -f ".eslintrc.js" ] || [ -f ".eslintrc.json" ]; then
+        echo "Running ESLint..."
+        npx eslint --fix $(git diff --cached --name-only --diff-filter=ACM -- '*.js' '*.jsx' '*.ts' '*.tsx' 2>/dev/null) || true
+    fi
+
+    # Run Prettier if available
+    if command -v npx &> /dev/null && [ -f ".prettierrc" ] || [ -f ".prettierrc.js" ]; then
+        echo "Running Prettier..."
+        npx prettier --write $(git diff --cached --name-only --diff-filter=ACM -- '*.js' '*.jsx' '*.ts' '*.tsx' '*.json' '*.css' '*.scss' 2>/dev/null) || true
+    fi
+fi
+
+if [ -f "pyproject.toml" ] || [ -f "setup.py" ] || [ -f "requirements.txt" ]; then
+    echo "Detected Python project"
+
+    # Run black if available
+    if command -v black &> /dev/null; then
+        echo "Running black..."
+        black --quiet $(git diff --cached --name-only --diff-filter=ACM -- '*.py' 2>/dev/null) || true
+    fi
+
+    # Run flake8 if available
+    if command -v flake8 &> /dev/null; then
+        echo "Running flake8..."
+        flake8 $(git diff --cached --name-only --diff-filter=ACM -- '*.py' 2>/dev/null) || true
+    fi
+fi
+
+if [ -f "Cargo.toml" ]; then
+    echo "Detected Rust project"
+
+    # Run cargo fmt if available
+    if command -v cargo &> /dev/null; then
+        echo "Running cargo fmt..."
+        cargo fmt || true
+
+        echo "Running cargo clippy..."
+        cargo clippy -- -D warnings || true
+    fi
+fi
+
+if [ -f "go.mod" ]; then
+    echo "Detected Go project"
+
+    # Run gofmt if available
+    if command -v gofmt &> /dev/null; then
+        echo "Running gofmt..."
+        gofmt -w $(git diff --cached --name-only --diff-filter=ACM -- '*.go' 2>/dev/null) || true
+    fi
+fi
+
+echo "Pre-commit checks completed."
+exit 0

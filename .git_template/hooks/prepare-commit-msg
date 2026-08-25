@@ -1,0 +1,33 @@
+#!/bin/bash
+#
+# Prepare commit message hook
+# Automatically adds branch name and issue number to commit message
+#
+
+COMMIT_MSG_FILE=$1
+COMMIT_SOURCE=$2
+SHA1=$3
+
+# Only add branch info for regular commits (not merge, squash, or amend)
+if [ -z "$COMMIT_SOURCE" ]; then
+    # Get current branch name
+    BRANCH_NAME=$(git symbolic-ref --short HEAD 2>/dev/null || echo "detached")
+
+    # Skip for detached HEAD or main/master
+    if [ "$BRANCH_NAME" != "HEAD" ] && [ "$BRANCH_NAME" != "main" ] && [ "$BRANCH_NAME" != "master" ]; then
+        # Try to extract issue number from branch name (e.g., feature/123-fix-bug -> #123)
+        ISSUE_NUMBER=$(echo "$BRANCH_NAME" | grep -oE '[0-9]+' | head -1)
+
+        # Read the existing commit message
+        COMMIT_MSG=$(cat "$COMMIT_MSG_FILE")
+
+        # Add issue number as footer if found
+        if [ -n "$ISSUE_NUMBER" ]; then
+            # Check if issue reference already exists
+            if ! echo "$COMMIT_MSG" | grep -q "#$ISSUE_NUMBER"; then
+                echo "" >> "$COMMIT_MSG_FILE"
+                echo "Refs: #$ISSUE_NUMBER" >> "$COMMIT_MSG_FILE"
+            fi
+        fi
+    fi
+fi

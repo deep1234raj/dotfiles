@@ -1,0 +1,37 @@
+#!/bin/bash
+#
+# Post-commit hook
+# Provides helpful information after a commit is made
+#
+
+# Get commit info
+COMMIT_HASH=$(git rev-parse --short HEAD)
+COMMIT_MSG=$(git log -1 --pretty=format:"%s")
+BRANCH_NAME=$(git symbolic-ref --short HEAD 2>/dev/null || echo "detached")
+
+# Colors
+GREEN='\033[0;32m'
+CYAN='\033[0;36m'
+YELLOW='\033[1;33m'
+NC='\033[0m' # No Color
+
+# Only show in interactive terminals
+if [ -t 1 ]; then
+    echo ""
+    echo -e "${GREEN}✓ Committed to ${CYAN}$BRANCH_NAME${GREEN} (${COMMIT_HASH})${NC}"
+    echo -e "${YELLOW}  $COMMIT_MSG${NC}"
+
+    # Show abbreviated stats
+    STATS=$(git diff --shortstat HEAD~1 HEAD 2>/dev/null || echo "")
+    if [ -n "$STATS" ]; then
+        echo -e "  ${CYAN}$STATS${NC}"
+    fi
+
+    # Remind about push if ahead
+    AHEAD=$(git rev-list --count @{upstream}..HEAD 2>/dev/null || echo "")
+    if [ -n "$AHEAD" ] && [ "$AHEAD" -gt 0 ]; then
+        echo -e "  ${YELLOW}↑ $AHEAD commit(s) ahead of origin${NC}"
+    fi
+
+    echo ""
+fi
