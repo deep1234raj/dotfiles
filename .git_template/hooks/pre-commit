@@ -7,13 +7,13 @@
 set -e
 
 # Store the original working directory
-ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
 
 echo "Running pre-commit checks..."
 
 # Check for merge conflict markers
-if git diff --cached --diff-filter=ACM --name-only | xargs grep -l '<<<<<<<\|=======\|>>>>>>>' 2>/dev/null; then
+if git diff --cached --diff-filter=ACM -U0 | grep -E '^\+(<{7}|={7}|>{7})'; then
     echo "ERROR: Merge conflict markers found in staged files!"
     echo "Please resolve conflicts before committing."
     exit 1
